@@ -21,7 +21,7 @@ class LiTeLLabParsingTest {
 	@Test
 	def void loadModel() {
 		val result = parseHelper.parse('''
-			Hello Xtext!
+			(alwf (-p- a))
 		''')
 		Assertions.assertNotNull(result)
 		val errors = result.eResource.errors

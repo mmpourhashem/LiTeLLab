@@ -13,6 +13,9 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
 
 import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Function;
+import org.eclipse.emf.ecore.EObject;
 
 import org.eclipse.xtext.resource.XtextResourceSet;
 import org.xtext.example.mydsl.LiTeLLabStandaloneSetup;
@@ -27,9 +30,16 @@ public class Parser {
 	private int bound = 0;
 	private org.xtext.example.mydsl.liTeLLab.Model model;
 	private OLTLFormula oltlFormula;
+	private Function<String, String> predicateNames = Function.identity();
 
 	public Parser(String script) {
 		parse(script);
+	}
+
+	/** Strict LTL parsing is opt-in; the legacy parser keeps its existing behaviour. */
+	Parser(String script, Function<String, String> predicateNames) {
+		this.predicateNames = predicateNames;
+		parse(LtlInput.forParser(script), true);
 	}
 
 	public OLTLFormula getOLtlFormula() {
@@ -41,19 +51,45 @@ public class Parser {
 	}
 
 	public boolean parse(String script) {
+		return parse(script, false);
+	}
+
+	private boolean parse(String script, boolean strict) {
 		Injector injector = new LiTeLLabStandaloneSetup().createInjectorAndDoEMFRegistration();
 		XtextResourceSet resourceSet = injector.getInstance(XtextResourceSet.class);
 		Resource resource = resourceSet.createResource(URI.createURI("file:/example.liTeLLab"));
-		InputStream in = new ByteArrayInputStream(script.getBytes());
+		InputStream in = new ByteArrayInputStream(strict ? script.getBytes(StandardCharsets.UTF_8) : script.getBytes());
 		try {
 			resource.load(in, resourceSet.getLoadOptions());
 		} catch (IOException e) {
+			if (strict)
+				throw new IllegalArgumentException("Cannot parse LTL input", e);
 			e.printStackTrace();
 		}
+		if (strict && !resource.getErrors().isEmpty()) {
+			Resource.Diagnostic error = resource.getErrors().get(0);
+			throw new IllegalArgumentException("line " + error.getLine() + ", column "
+					+ error.getColumn() + ": " + error.getMessage());
+		}
+		if (strict && resource.getContents().isEmpty())
+			throw new IllegalArgumentException("Empty LTL formula.");
 
 		model = (org.xtext.example.mydsl.liTeLLab.Model) resource.getContents().get(0);
 		if ((model == null) || (model.getTempFormula() == null))
 			throw new IllegalArgumentException("Empty LTL formula.");
+		if (strict) {
+			java.util.Iterator<EObject> contents = model.eAllContents();
+			while (contents.hasNext()) {
+				EObject object = contents.next();
+				if (object instanceof TempFormula) {
+					TempFormula formula = (TempFormula) object;
+					if (formula.getWeight() != null || formula.getComp() != null)
+						throw new IllegalArgumentException("-uc accepts LTL formulas; weighted and clock constraints require normal mode.");
+					if (formula.getX2() != null && formula.getX1().getInt() > formula.getX2().getInt())
+						throw new IllegalArgumentException("The next interval must have its lower bound <= its upper bound.");
+				}
+			}
+		}
 		oltlFormula = getTempFormula(model.getTempFormula());
 
 		return true;
@@ -61,7 +97,7 @@ public class Parser {
 
 	private OLTLFormula getTempFormula(TempFormula tempF) {
 		if (tempF.getAp() != null && tempF.getWeight() == null)
-			return new Predicate(tempF.getAp().getPName());
+			return new Predicate(predicateNames.apply(tempF.getAp().getPName()));
 		if (tempF.getFa().size() > 0)
 			return new And(getTempFormulae(tempF.getFa()));
 		if (tempF.getFo().size() > 0)

@@ -15,9 +15,14 @@ class SMT2Builder {
 	}
 
 	private String getFixedPart() {
-		String fixedPart = "";
 		model = new Model(script, k, m);
 		this.k = Model.getBound();
+		return sharedDefinitions(k);
+	}
+
+	/** Formula-independent definitions for the single common bounded trace. */
+	static String sharedDefinitions(int k) {
+		String fixedPart = "";
 		boolean realAvgCost = true;
 		if (realAvgCost)
 			fixedPart += "(declare-const costHSum Real)\n"
@@ -70,16 +75,16 @@ class SMT2Builder {
 				+ "	(= fap ((_ repeat " + (k+2) + ") (bvredor A))))\n"
 				+ "\n"
 				+ "(define-fun alwf ((fap (_ BitVec " + (k+2) + ")) (A (_ BitVec " + (k+2) + "))) Bool\n"
-				+ "	(until (bvnot fap) " + getTrue() + " (bvnot A)))\n"
+				+ "	(until (bvnot fap) " + getTrue(k) + " (bvnot A)))\n"
 				+ "\n"
 				+ "(define-fun alwp ((fap (_ BitVec " + (k+2) + ")) (A (_ BitVec " + (k+2) + "))) Bool\n"
-				+ "    (since (bvnot fap) " + getTrue() + " (bvnot A)))\n"
+				+ "    (since (bvnot fap) " + getTrue(k) + " (bvnot A)))\n"
 				+ "\n"
 				+ "(define-fun somp ((fap (_ BitVec " + (k+2) + ")) (A (_ BitVec " + (k+2) + "))) Bool\n"
-				+ "    (since fap " + getTrue() + " A))\n"
+				+ "    (since fap " + getTrue(k) + " A))\n"
 				+ "\n"
 				+ "(define-fun somf ((fap (_ BitVec " + (k+2) + ")) (A (_ BitVec " + (k+2) + "))) Bool\n"
-				+ "	(until fap " + getTrue() + " A))\n"
+				+ "	(until fap " + getTrue(k) + " A))\n"
 				+ "\n"
 				+ "(define-fun bviff ((A (_ BitVec " + (k+2) + ")) (B (_ BitVec " + (k+2) + "))) (_ BitVec " + (k+2) + ")\n"
 				+ "    (bvxnor A B))\n"
@@ -104,7 +109,7 @@ class SMT2Builder {
 				"\n(check-sat)\n(get-model)" + s;
 	}
 
-	private String getTrue() {
+	private static String getTrue(int k) {
 		String sTrue = "#b"; 
 		for (int i=0;i<k+2;i++)
 			sTrue += "1";

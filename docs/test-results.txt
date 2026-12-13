@@ -1,0 +1,84 @@
+Built build/litellab-uc.jar (Java 17)
+╷
+├─ JUnit Jupiter ✔
+│  ├─ LiTeLLabParsingTest ✔
+│  │  └─ loadModel() ✔
+│  └─ UnsatCoreTest ✔
+│     ├─ suppliedExampleAndExactRendering() ✔
+│     ├─ invalidInputIsRejected(String) ✔
+│     │  ├─ [1]  ✔
+│     │  ├─ [2]   // comment ✔
+│     │  ├─ [3] /* comment */ ✔
+│     │  ├─ [4] (-p- a ✔
+│     │  ├─ [5] (-p- a)) ✔
+│     │  ├─ [6] garbage ✔
+│     │  ├─ [7] (bogus (-p- a)) ✔
+│     │  ├─ [8] (-> (-p- a)) ✔
+│     │  ├─ [9] (next) ✔
+│     │  ├─ [10] (next (-p- a) 3 2) ✔
+│     │  ├─ [11] (w (-p- a) 2) ✔
+│     │  ├─ [12] ([>] (-v- c) 1) ✔
+│     │  └─ [13] /* open ✔
+│     ├─ multiplePossibleCoresReturnOneCertifiedCore() ✔
+│     ├─ malformedSolverOutputAndCoreAreRejected() ✔
+│     ├─ incompatiblePeriodsNeedOneCommonLoop() ✔
+│     ├─ unsupportedMinimizationOptionFallsBack() ✔
+│     ├─ newModeAgreesWithLegacyConjunction(String) ✔
+│     │  ├─ [1] (alwf (-p- a)) ✔
+│     │  ├─ [2] (somf (-p- a)) ✔
+│     │  ├─ [3] (alwp (-p- a)) ✔
+│     │  ├─ [4] (somp (-p- a)) ✔
+│     │  ├─ [5] (alw (-p- a)) ✔
+│     │  ├─ [6] (som (-p- a)) ✔
+│     │  ├─ [7] (yesterday (-p- a)) ✔
+│     │  ├─ [8] (next (-p- a) 1) ✔
+│     │  ├─ [9] (next (-p- a) 2 3) ✔
+│     │  ├─ [10] (until (-p- a) (-p- b)) ✔
+│     │  ├─ [11] (release (-p- a) (-p- b)) ✔
+│     │  ├─ [12] (since (-p- a) (-p- b)) ✔
+│     │  ├─ [13] (trigger (-p- a) (-p- b)) ✔
+│     │  └─ [14] (<-> (-p- a) (-p- b)) ✔
+│     ├─ commandLineOrderAndDefaultInput(String) ✔
+│     │  ├─ [1] -uc -k 10 ✔
+│     │  ├─ [2] -k 10 -uc ✔
+│     │  ├─ [3] -m 2 -uc -k 10 ✔
+│     │  └─ [4] -uc -k 10 -m 2 ✔
+│     ├─ realSolverUnknownNeverRequestsDetails() ✔
+│     ├─ legacyCliStillRunsItsExistingSolverScriptAndTraceRenderer() ✔
+│     ├─ satisfiableSetRequestsOnlyModel() ✔
+│     ├─ unknownCliReportsUnknownWithoutCore() ✔
+│     ├─ reservedAndInternalNamesCannotCollide() ✔
+│     ├─ trivialBooleanAndAbbreviationGroups(String) ✔
+│     │  ├─ [1] (&& (-p- a)) ✔
+│     │  ├─ [2] (|| (-p- a)) ✔
+│     │  ├─ [3] (&& (-p- a) (-p- a)) ✔
+│     │  ├─ [4] (|| (-p- a) (-p- a)) ✔
+│     │  └─ [5] (next (-p- a) 2 2) ✔
+│     ├─ irrelevantAndDuplicateFormulasAreRemovedWithoutSolverMinimization() ✔
+│     ├─ legacySmtIsByteIdenticalToUnmodifiedBranch() ✔
+│     ├─ unknownCannotBeMistakenForMinimality() ✔
+│     ├─ satCliReusesTraceRendererAndRestoresPropositionNames() ✔
+│     ├─ multilineCommentsAndSeveralExpressionsPerLineKeepOriginalText() ✔
+│     ├─ temporalAuxiliariesAreLocalAndPropositionsAreShared() ✔
+│     ├─ realSolverOptionsAreProbedBeforeUse() ✔
+│     ├─ repeatedTranslationsRestoreLegacyStateEvenAfterFailure() ✔
+│     ├─ singletonCoreUsesOriginalIndex() ✔
+│     ├─ initialAndLastStateConstraintsAreDisabledTogether() ✔
+│     ├─ malformedCliAndMissingFileReturnFailure() ✔
+│     └─ malformedSecondFormulaReportsIndexAndLocation() ✔
+├─ JUnit Vintage ✔
+└─ JUnit Platform Suite ✔
+
+Test run finished after 18088 ms
+[         9 containers found      ]
+[         0 containers skipped    ]
+[         9 containers started    ]
+[         0 containers aborted    ]
+[         9 containers successful ]
+[         0 containers failed     ]
+[        59 tests found           ]
+[         0 tests skipped         ]
+[        59 tests started         ]
+[         0 tests aborted         ]
+[        59 tests successful      ]
+[         0 tests failed          ]

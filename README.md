@@ -34,6 +34,30 @@ LiTeLLab generates the following files:
 * `z3.input.smt2`: The generated SMT2 script sent to Z3.
 * `z3.output.smt2`: The model returned by Z3.
 
+## LTL unsatisfiable cores (`-uc`)
+
+Build the Java 17 application with `./tools/build.sh` (JDK 17+, Python 3), then run:
+
+```bash
+export LITELLAB_Z3=/absolute/path/to/z3  # omit if z3 is on PATH
+java -jar build/litellab-uc.jar -uc -k 10
+java -jar build/litellab-uc.jar -k 10 -uc
+java -jar build/litellab-uc.jar input.txt -k 10 -uc
+```
+
+Without an explicit path, the input is `litellab.input.txt`. In `-uc` mode it contains one or more top-level LTL expressions; expressions may span lines. They share one bounded trace and loop. An UNSAT result produces one certified subset-minimal core, in original input order:
+
+```text
+unsatcores:(1, 2, 3)
+1: (-> (-p- p) (-p- q))
+2: (-p- p)
+3: (!! (-p- q))
+```
+
+SAT produces the existing satisfying trace; UNKNOWN is reported without a core. Results are written to `litellab.output.txt`, the actual solver query/response to `z3.input.smt2` and `z3.output.txt`, and core validation checks to `uc.validation.txt`. Minimality is with respect to the specified bound, not unbounded LTL or minimum cardinality. `-k` must be at least 1. Core mode accepts LTL; weighted and clock specifications continue to use normal mode. `-m` is accepted but has no effect in pure LTL mode.
+
+Without `-uc`, the existing translator, solver launch scripts, and trace path remain in use. Run tests with `./tools/test.sh`; this uses JUnit 5 and requires Z3. See [the implementation and validation report](docs/UNSAT_CORES.md) for architecture, parser compatibility details, the full SMT example, solver configuration, and test results.
+
 ## Running OLTL Scalability Analysis
 
 LiTeLLab includes scalability experiments for two case studies: the assembly line and the operating room scheduling. To reproduce these experiments, run the provided `run.sh` scripts in each directory.

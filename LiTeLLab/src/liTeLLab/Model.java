@@ -22,14 +22,17 @@ public class Model {
 	public static String delta = prefix + "Delta";
 	public static boolean hasInputM; 
 	public Model(String script, int bound, int m) {
-		Parser parser = new Parser(script);
+		this(new Parser(script).getOLtlFormula(), bound, m);
+	}
+
+	Model(OLTLFormula formula, int bound, int m) {
 		this.bound = bound;
 		hasInputM = false;
 		if (m >= 0) {
 			this.m = m;
 			hasInputM = true;
 		}
-		oltlFormula = parser.getOLtlFormula();
+		oltlFormula = formula;
 		oltlFormula = expandAbbreviations(oltlFormula);
 		removeAbbreviationsAndRedundantFFromLTLInstances();
 		setWAPsAssertedTimeInstants(oltlFormula, 0);
@@ -46,12 +49,68 @@ public class Model {
 	}
 
 	public String getSemantics() {
-		ltlIndexes = new HashSet<Integer>();
-		for (OLTLFormula ltlf : OLTLFormula.ltlInstances)
-			ltlIndexes.add(ltlf.getIndex());
+		initializeIndexes();
 
 		return getDeclarations() + "\n(assert (and " + getLTLSemantics() + '\n' + getLoopConstraints()
 		+ "\n))" + getSoftSemantics();
+	}
+
+	private void initializeIndexes() {
+		ltlIndexes = new HashSet<Integer>();
+		for (OLTLFormula ltlf : OLTLFormula.ltlInstances)
+			ltlIndexes.add(ltlf.getIndex());
+	}
+
+	/** All formula-dependent constraints, including root truth and loop closure. */
+	String getFormulaConstraints() {
+		initializeIndexes();
+		return getLTLSemantics() + '\n' + getLoopConstraints();
+	}
+
+	String getFormulaDeclarations() {
+		initializeIndexes();
+		return getDeclarations();
+	}
+
+	/** Isolate the legacy static registries while freezing one formula's encoding. */
+	static final class TranslationState implements AutoCloseable {
+		private final ArrayList<OLTLFormula> formulas = OLTLFormula.ltlInstances;
+		private final HashSet<Predicate> predicates = Predicate.instances;
+		private final HashSet<WAP> weights = WAP.instances;
+		private final HashSet<Variable> variables = Variable.instances;
+		private final HashSet<ConstraintOC> clocks = ConstraintOC.instances;
+		private final int oldBound = bound, oldCMax = cMax, oldM = m;
+		private final boolean oldHasInputM = hasInputM;
+		private final String oldPrefix = prefix, oldRcPrefix = rcPrefix, oldDelta = delta;
+
+		TranslationState(String formulaPrefix) {
+			OLTLFormula.ltlInstances = new ArrayList<>();
+			Predicate.instances = new HashSet<>();
+			WAP.instances = new HashSet<>();
+			Variable.instances = new HashSet<>();
+			ConstraintOC.instances = new HashSet<>();
+			bound = cMax = m = 0;
+			hasInputM = false;
+			prefix = formulaPrefix;
+			rcPrefix = prefix + "RC_";
+			delta = prefix + "Delta";
+		}
+
+		@Override
+		public void close() {
+			OLTLFormula.ltlInstances = formulas;
+			Predicate.instances = predicates;
+			WAP.instances = weights;
+			Variable.instances = variables;
+			ConstraintOC.instances = clocks;
+			bound = oldBound;
+			cMax = oldCMax;
+			m = oldM;
+			hasInputM = oldHasInputM;
+			prefix = oldPrefix;
+			rcPrefix = oldRcPrefix;
+			delta = oldDelta;
+		}
 	}
 
 	public String getLTLSemantics() {

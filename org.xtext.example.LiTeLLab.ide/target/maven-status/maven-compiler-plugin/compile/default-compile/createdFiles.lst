@@ -1,0 +1,11 @@
+org\xtext\example\mydsl\ide\contentassist\antlr\internal\InternalLiTeLLabLexer$DFA2.class
+org\xtext\example\mydsl\ide\contentassist\antlr\LiTeLLabParser.class
+org\xtext\example\mydsl\ide\contentassist\antlr\internal\InternalLiTeLLabParser$DFA2.class
+org\xtext\example\mydsl\ide\LiTeLLabIdeSetup.class
+org\xtext\example\mydsl\ide\contentassist\antlr\LiTeLLabParser$NameMappings.class
+org\xtext\example\mydsl\ide\contentassist\antlr\internal\InternalLiTeLLabLexer.class
+org\xtext\example\mydsl\ide\AbstractLiTeLLabIdeModule.class
+org\xtext\example\mydsl\ide\contentassist\antlr\internal\InternalLiTeLLabLexer$DFA15.class
+org\xtext\example\mydsl\ide\LiTeLLabIdeModule.class
+org\xtext\example\mydsl\ide\contentassist\antlr\internal\InternalLiTeLLabParser.class
+org\xtext\example\mydsl\ide\contentassist\antlr\PartialLiTeLLabContentAssistParser.class

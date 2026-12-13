@@ -1,0 +1,24 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run LiTeLLab UNSAT Core",
+            "request": "launch",
+            "mainClass": "liTeLLab.LiTeLLab",
+            "classPaths": [
+                "${workspaceFolder}/build/litellab-uc.jar"
+            ],
+            "args": [
+                "docs/examples/unsat-core/litellab.input.txt",
+                "-k",
+                "10",
+                "-uc"
+            ],
+            "env": {
+                "LITELLAB_Z3": "C:\\Program Files\\z3\\z3-5.3.3-x64-win\\bin\\z3.exe"
+            }
+        }
+    ]
+}

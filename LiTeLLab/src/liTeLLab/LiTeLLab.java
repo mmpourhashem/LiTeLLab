@@ -29,11 +29,29 @@ public class LiTeLLab {
 	private static boolean hideWAPs = true;
 
 	public static void main(String[] args) {
+		if (Arrays.asList(args).contains("-uc")) {
+			try {
+				UnsatCoreMode.Arguments options = new UnsatCoreMode.Arguments(args);
+				UnsatCoreMode.run(Files.readString(Paths.get(options.input)), options.bound);
+			} catch (IOException | IllegalArgumentException e) {
+				System.err.println("LiTeLLab: " + e.getMessage());
+				System.exit(1);
+			}
+			return;
+		}
+		// Support the implicit input file while preserving the legacy pipeline.
+		if (args.length > 0 && (args[0].equals("-k") || args[0].equals("-m"))) {
+			String[] withInput = new String[args.length + 1];
+			withInput[0] = "litellab.input.txt";
+			System.arraycopy(args, 0, withInput, 1, args.length);
+			args = withInput;
+		}
 		/*
 		 * 1: Produce Jar file
 		 * 2: Debug mode
 		 */
 		short mode = 1;
+		System.out.print(mode+"****");
 
 		String help = "The jar file can be executed by the command \"java -jar litellab.jar Path_to_the_OLTL_script.txt -k valueOfK -m valueOfM\"."
 				+ " This runs the OLTL/OCLTLoc specification written in the file.\n\nAlternatively, any of three case studies (\"exam\", \"or\", and  \"al\") "
@@ -42,6 +60,9 @@ public class LiTeLLab {
 				+ "The main output that can be UNSAT or a trace with the total amount of cost in the end.\n	z3.input.smt2: The smt2 script prodcued "
 				+ "to be solved by Z3.\n	z3.output.smt2: The model prodcued by Z3.";
 		if (mode == 1) {
+			help += "\n\n-uc: extract one subset-minimal bounded LTL unsatisfiable core."
+					+ "\nUsage: java -jar litellab.jar [input.txt] -uc -k 10 (default input: litellab.input.txt)."
+					+ "\nSet LITELLAB_Z3 to the Z3 executable for -uc mode; otherwise z3 is found on PATH.";
 			if (args.length == 0 || (args.length == 1 && args[0].equals("-h")))
 				System.out.println(help);
 			else {
@@ -183,7 +204,7 @@ public class LiTeLLab {
 			try {
 				ProcessBuilder processBuilder;
 				if (System.getProperty("os.name").contains("Win"))
-					processBuilder = new ProcessBuilder("runZ3.bat");
+					processBuilder = new ProcessBuilder("cmd.exe", "/c", "call", "runZ3.bat");
 				else
 					processBuilder = new ProcessBuilder("runZ3.sh");
 				processBuilder.inheritIO();
@@ -199,6 +220,10 @@ public class LiTeLLab {
 	}
 
 	public static boolean parseOutput(Model model, String testCase, boolean excel) {
+		return parseOutput(model, testCase, excel, java.util.Collections.emptyMap());
+	}
+
+	static boolean parseOutput(Model model, String testCase, boolean excel, java.util.Map<String, String> propositionNames) {
 		int bound = 0;
 		int loop = 0;
 		String penalty = "";//"Since there is no soft-formula, there is no penalty.";
@@ -333,7 +358,7 @@ public class LiTeLLab {
 							writer.println("*LOOP*");
 						for (Bitvector bv : rows)
 							if (bv.getAtTime(time) && ! bv.getName().startsWith(Model.prefix))
-								writer.println(bv.getName());
+								writer.println(propositionNames.getOrDefault(bv.getName(), bv.getName()));
 						for (IntVar intVar : intVars) {
 							DecimalFormat df = new DecimalFormat("0.####");
 							writer.println(intVar.name + " = " + df.format(intVar.values[time]));

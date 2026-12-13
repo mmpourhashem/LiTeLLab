@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: liTeLLab.UnsatCoreTest
+-------------------------------------------------------------------------------
+Tests run: 58, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 60.23 s -- in liTeLLab.UnsatCoreTest

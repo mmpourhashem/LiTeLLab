@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?artifactRepository version='1.1.0'?>
+<artifacts size='1'>
+  <artifact classifier='osgi.bundle' id='org.xtext.example.LiTeLLab.ide' version='1.0.0.202612071924'>
+    <properties size='9'>
+      <property name='artifact.size' value='48457'/>
+      <property name='download.size' value='48457'/>
+      <property name='download.checksum.sha-512' value='c764d0a8a4712aed68ded2ec8f886bb09dd4548d86981e4b8ff8daac1ad6ff846ba42b809d1cf777f254dead7ad3e1526e5241140e4a7bbc3a37d90adf820d50'/>
+      <property name='download.checksum.sha-1' value='0e8297951f433e6c3687e2ee20fe86bcc44fd7c3'/>
+      <property name='download.checksum.sha-256' value='527e27901cb6d8be630e91b71e716ce0c6c0dc376414205419d57190137aaf20'/>
+      <property name='maven-groupId' value='org.xtext.example'/>
+      <property name='maven-artifactId' value='org.xtext.example.LiTeLLab.ide'/>
+      <property name='maven-version' value='1.0.0-SNAPSHOT'/>
+      <property name='maven-type' value='eclipse-plugin'/>
+    </properties>
+  </artifact>
+</artifacts>

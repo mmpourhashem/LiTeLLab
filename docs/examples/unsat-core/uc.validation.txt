@@ -1,0 +1,9 @@
+smt.core.minimize supported: true
+[1, 2, 3]: UNSAT
+[2, 3]: SAT
+[1, 3]: SAT
+[1, 2]: SAT
+[1, 2, 3]: UNSAT
+[2, 3]: SAT
+[1, 3]: SAT
+[1, 2]: SAT
